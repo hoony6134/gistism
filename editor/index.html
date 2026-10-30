@@ -18,7 +18,7 @@
       <h1>나만의 네컷 프레임</h1>
       <p>템플릿을 고르고 스티커·사진·글자로 꾸며보세요.<br>완성하면 부스에서 쓸 4자리 번호가 나와요.</p>
     </header>
-    <p class="tip">🐶 <b>캐릭터 프레임</b>: "콜라보" 템플릿을 고르고 아래 <b>캐릭터</b> 버튼으로 캐릭터 그림 여러 장을 올리면 사진 칸 주변에 자동으로 배치돼요. 카카오 이모티콘 캡처나 공식 이미지를 올리면 원본 그대로 들어가요.</p>
+    <p class="tip"><b>캐릭터 프레임</b>은 "콜라보" 템플릿을 고른 뒤 <b>캐릭터</b> 버튼으로 그림을 올리면 자동으로 배치돼요.</p>
     <div class="template-grid" id="template-grid"></div>
     <section class="ai-card">
       <div class="ai-head">
@@ -68,11 +68,11 @@
     </div>
     <p class="edit-hint" id="edit-hint">회색 칸에 사진이 들어가요. 스티커는 사진 위에 올려도 돼요.</p>
     <nav class="toolbar">
-      <button data-sheet="sheet-sticker"><span>🐱</span>스티커</button>
-      <button data-sheet="sheet-char"><span>🐶</span>캐릭터</button>
-      <button id="add-photo"><span>🖼️</span>사진</button>
-      <button data-sheet="sheet-text" id="text-tool"><span>Aa</span>글자</button>
-      <button data-sheet="sheet-bg"><span>🎨</span>배경</button>
+      <button data-sheet="sheet-sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>스티커</button>
+      <button data-sheet="sheet-char"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>캐릭터</button>
+      <button id="add-photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>사진</button>
+      <button data-sheet="sheet-text" id="text-tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>글자</button>
+      <button data-sheet="sheet-bg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>배경</button>
     </nav>
     <input type="file" id="photo-input" accept="image/*" hidden>
 

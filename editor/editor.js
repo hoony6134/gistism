@@ -98,15 +98,7 @@ function renderTemplates() {
       ctx.lineWidth = 4;
       t.slots.forEach((s) => ctx.strokeRect(s.x, s.y, s.w, s.h));
     }
-    ctx.fillStyle = isDark(t.color) ? '#fff' : '#3a2a20';
-    ctx.font = `800 ${t.size[0] / 10}px ${FONT}`;
-    ctx.textAlign = 'center';
-    if (t.titleTop) {
-      ctx.font = `800 ${t.size[0] / 14}px ${FONT}`;
-      ctx.fillText(t.title, t.size[0] / 2, 85);
-    } else {
-      ctx.fillText(t.title, t.size[0] / 2, t.size[1] - t.size[1] * 0.07);
-    }
+    // 썸네일에서는 문구가 점처럼 보여서 그리지 않는다 (카드 아래 이름으로 충분)
     btn.append(c, t.name);
     btn.addEventListener('click', () => startEditing(t));
     grid.append(btn);
@@ -316,6 +308,7 @@ function swatches(container, colors, current, onPick) {
   colors.forEach((c) => {
     const b = document.createElement('button');
     b.style.background = c;
+    b.setAttribute('aria-label', c);
     b.classList.toggle('on', c === current);
     b.addEventListener('click', () => {
       [...container.children].forEach((x) => x.classList.toggle('on', x === b));
@@ -387,7 +380,16 @@ $('#item-delete').addEventListener('click', () => {
 });
 
 // 시트 열고 닫기
-function closeSheets() { document.querySelectorAll('.sheet').forEach((s) => { s.hidden = true; }); }
+// 시트가 가리는 만큼 캔버스 자리를 줄여서, 시트를 연 채로도 프레임 전체가 보이게
+function fitAboveSheet(sheet) {
+  const covered = sheet ? sheet.offsetHeight - $('.toolbar').offsetHeight - $('#edit-hint').offsetHeight : 0;
+  $('#stage-wrap').style.marginBottom = Math.max(0, covered) + 'px';
+  if (stage) { fitStage(); placeDeleteButton(); }
+}
+function closeSheets() {
+  document.querySelectorAll('.sheet').forEach((s) => { s.hidden = true; });
+  fitAboveSheet(null);
+}
 document.querySelectorAll('[data-sheet]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const id = btn.dataset.sheet;
@@ -397,6 +399,7 @@ document.querySelectorAll('[data-sheet]').forEach((btn) => {
     if (id === 'sheet-text') openTextSheet();
     if (id === 'sheet-bg') openBgSheet();
     $('#' + id).hidden = false;
+    fitAboveSheet($('#' + id));
   });
 });
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheets));
