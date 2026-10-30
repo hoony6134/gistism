@@ -8,7 +8,7 @@
   --primary-ink: #ffffff;
   --accent: #f4707c;
   --accent-soft: #ffe4e7;
-  --badge-space: 72px; /* Netlify 무료 배지(오른쪽 아래, 높이 64px)를 피할 여백 */
+  --bottom-space: 12px; /* 화면 맨 아래 여백 */
   font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,7 +30,7 @@ h1, p { margin: 0; }
 .step.active { display: flex; flex-direction: column; }
 
 /* 1. 템플릿 */
-#step-template { padding: 24px 16px calc(var(--badge-space) + env(safe-area-inset-bottom)); gap: 20px; }
+#step-template { padding: 24px 16px calc(var(--bottom-space) + env(safe-area-inset-bottom)); gap: 20px; }
 .top h1 { font-size: 26px; }
 .top p { color: var(--ink-soft); margin-top: 8px; line-height: 1.5; }
 .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -95,7 +95,7 @@ h1, p { margin: 0; }
 .edit-hint { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 4px; }
 .toolbar {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-  padding: 6px 8px calc(var(--badge-space) + env(safe-area-inset-bottom)); background: var(--surface);
+  padding: 6px 8px calc(var(--bottom-space) + env(safe-area-inset-bottom)); background: var(--surface);
   border-top: 1px solid var(--line);
 }
 .toolbar button {
@@ -110,7 +110,7 @@ h1, p { margin: 0; }
 .sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   background: var(--surface); border-radius: 24px 24px 0 0;
-  padding: 12px 16px calc(var(--badge-space) + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(var(--bottom-space) + env(safe-area-inset-bottom));
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.1);
   display: flex; flex-direction: column; gap: 12px; max-height: 50vh;
 }
@@ -130,7 +130,7 @@ h1, p { margin: 0; }
 .swatches button.on { border-color: var(--accent); box-shadow: 0 0 0 2px #fff inset; }
 
 /* 3. 완료 */
-#step-done { padding: 32px 16px var(--badge-space); }
+#step-done { padding: 32px 16px var(--bottom-space); }
 .done { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
 .done > p:first-child { font-size: 18px; line-height: 1.5; }
 .code { font-size: 72px; font-weight: 900; letter-spacing: 0.2em; color: var(--accent); padding-left: 0.2em; }
