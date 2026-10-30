@@ -74,13 +74,26 @@ async function todayCount(): Promise<number> {
   return Number(range.split('/')[1]) || 0;
 }
 
-async function recordGeneration(mood: string) {
+// 생성 전에 미리 한 칸 잡아 둔다 (생성이 오래 걸려서, 동시에 들어온 요청이 한도를 넘지 않게). 실패하면 releaseGeneration으로 돌려준다.
+async function reserveGeneration(mood: string): Promise<number | null> {
   const url = Deno.env.get('SUPABASE_URL')!;
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  await fetch(`${url}/rest/v1/ai_generations`, {
+  const res = await fetch(`${url}/rest/v1/ai_generations?select=id`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify({ mood: mood.slice(0, 100) }),
+  });
+  const rows = await res.json().catch(() => []);
+  return rows[0]?.id ?? null;
+}
+
+async function releaseGeneration(id: number | null) {
+  if (id === null) return;
+  const url = Deno.env.get('SUPABASE_URL')!;
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  await fetch(`${url}/rest/v1/ai_generations?id=eq.${id}`, {
+    method: 'DELETE',
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
 }
 
@@ -127,24 +140,35 @@ Deno.serve(async (req) => {
   if (!name) return json({ error: 'no_name', message: '캐릭터 이름을 써 주세요' }, 400);
 
   const limit = Number(Deno.env.get('DAILY_LIMIT') || 300);
-  if (await todayCount() >= limit) return json({ error: 'daily_limit', message: '오늘 AI 생성 한도를 다 썼어요. 직접 꾸미기를 이용해 주세요' }, 429);
+  const limitMsg = { error: 'daily_limit', message: '오늘 AI 생성 한도를 다 썼어요. 직접 꾸미기를 이용해 주세요' };
+  if (await todayCount() >= limit) return json(limitMsg, 429);
+  const slot = await reserveGeneration(`${name} / ${mood}`);
+  if (slot === null) return json({ error: 'db', message: '잠시 후 다시 시도해 주세요' }, 500);
+  // 잡아 둔 칸까지 세어서 넘쳤으면 (동시에 들어온 요청) 돌려주고 거절
+  if (await todayCount() > limit) { await releaseGeneration(slot); return json(limitMsg, 429); }
 
-  const input: unknown[] = [
-    { type: 'text', text: buildPrompt(name, mood) },
-    { type: 'image', mime_type: 'image/png', data: await guideBase64() },
-  ];
+  try {
+    const input: unknown[] = [
+      { type: 'text', text: buildPrompt(name, mood) },
+      { type: 'image', mime_type: 'image/png', data: await guideBase64() },
+    ];
 
-  // 2:3 비율을 지원하지 않는 모델이면 비율 없이 다시 시도 (에디터가 2:3으로 맞춰 자른다)
-  let res = await callGemini(input, '2:3');
-  if (res.status === 400) res = await callGemini(input, null);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    console.error('gemini error', res.status, JSON.stringify(data).slice(0, 500));
-    return json({ error: 'gemini', status: res.status, message: 'AI가 그림을 만들지 못했어요. 잠시 후 다시 시도해 주세요' }, 502);
+    // 2:3 비율을 지원하지 않는 모델이면 비율 없이 다시 시도 (에디터가 2:3으로 맞춰 자른다)
+    let res = await callGemini(input, '2:3');
+    if (res.status === 400) res = await callGemini(input, null);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error('gemini error', res.status, JSON.stringify(data).slice(0, 500));
+      await releaseGeneration(slot);
+      return json({ error: 'gemini', status: res.status, message: 'AI가 그림을 만들지 못했어요. 잠시 후 다시 시도해 주세요' }, 502);
+    }
+    const image = pickImage(data);
+    // 그림 없이 글로 답해도 Gemini 요금은 나가므로 칸은 그대로 센다
+    if (!image) return json({ error: 'no_image', message: 'AI가 그림 대신 글로 답했어요. 다시 시도해 주세요' }, 502);
+    return json({ image: image.data, mime: image.mime });
+  } catch (err) {
+    console.error('generate error', err);
+    await releaseGeneration(slot);
+    return json({ error: 'internal', message: 'AI가 그림을 만들지 못했어요. 잠시 후 다시 시도해 주세요' }, 500);
   }
-  const image = pickImage(data);
-  if (!image) return json({ error: 'no_image', message: 'AI가 그림 대신 글로 답했어요. 다시 시도해 주세요' }, 502);
-
-  await recordGeneration(`${name} / ${mood}`);
-  return json({ image: image.data, mime: image.mime });
 });
