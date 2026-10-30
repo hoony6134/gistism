@@ -34,7 +34,11 @@ on conflict (id) do update
 
 drop policy if exists "포토부스 업로드" on storage.objects;
 create policy "포토부스 업로드" on storage.objects
-  for insert to anon with check (bucket_id in ('frames', 'photos'));
+  for insert to anon with check (
+    -- 에디터: 2026-10-30/<uuid>.png, 부스: 2026-10-30/20261030-142233-ab12(-2).jpg 모양만 받는다
+    (bucket_id = 'frames' and name ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.png$')
+    or (bucket_id = 'photos' and name ~ '^\d{4}-\d{2}-\d{2}/\d{8}-\d{6}-[0-9a-z]{1,8}(-\d)?\.jpg$')
+  );
 
 -- 3) 행사가 끝나면: 대시보드 → Storage 에서 frames, photos 버킷을 비우고 아래를 실행
 -- delete from public.custom_frames;
