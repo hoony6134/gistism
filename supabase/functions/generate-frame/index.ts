@@ -6,7 +6,7 @@
 // 선택:
 //   GEMINI_MODEL     기본 gemini-nano-banana-2.1
 //   DAILY_LIMIT      하루 최대 생성 수, 기본 300
-//   GUIDE_URL        사진 칸 가이드 이미지 주소, 기본 https://srpphotobuth.netlify.app/ai-guide-2x2.png
+//   GUIDE_URL        사진 칸 가이드 이미지 주소, 기본 https://gistism.scian.xyz/ai-guide-2x2.png
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY 는 Supabase가 자동으로 넣어 준다.
 
 const CORS = {
@@ -85,7 +85,7 @@ async function recordGeneration(mood: string) {
 }
 
 async function guideBase64(): Promise<string> {
-  const url = Deno.env.get('GUIDE_URL') || 'https://srpphotobuth.netlify.app/ai-guide-2x2.png';
+  const url = Deno.env.get('GUIDE_URL') || 'https://gistism.scian.xyz/ai-guide-2x2.png';
   const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
   let bin = '';
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
