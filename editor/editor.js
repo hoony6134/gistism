@@ -401,8 +401,15 @@ document.querySelectorAll('[data-sheet]').forEach((btn) => {
 });
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheets));
 
+const hasEdits = () => contentLayer?.getChildren((n) => n !== transformer).length > 1;
+
+// 꾸미는 중에 뒤로 스와이프·새로고침하면 브라우저가 한 번 묻는다
+window.addEventListener('beforeunload', (e) => {
+  if ($('#step-edit').classList.contains('active') && hasEdits()) e.preventDefault();
+});
+
 $('#back-template').addEventListener('click', () => {
-  if (contentLayer.getChildren((n) => n !== transformer).length > 1 && !confirmDiscard()) return;
+  if (hasEdits() && !confirmDiscard()) return;
   closeSheets();
   select(null);
   showStep('step-template');
@@ -516,6 +523,12 @@ $('#finish').addEventListener('click', async () => {
 });
 
 $('#restart').addEventListener('click', () => showStep('step-template'));
+// 꾸민 화면은 그대로 남아 있으니 돌아가서 고치고 다시 완성하면 새 번호가 나온다
+$('#edit-again').addEventListener('click', () => {
+  showStep('step-edit');
+  fitStage();
+  placeDeleteButton();
+});
 
 // ───────── AI 프레임 ─────────
 // 캐릭터 이름 + 분위기 → 요청문. 화면의 칸에 항상 최신 요청문을 띄워 둔다
