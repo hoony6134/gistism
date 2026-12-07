@@ -1,5 +1,7 @@
 # 서비스러닝 포토부스
 
+> Pressentation: https://www.figma.com/deck/lmDne8OWZx7CWlnteka4SL/GISTism-%E2%80%94-%EC%84%9C%EB%B9%84%EC%8A%A4%EB%9F%AC%EB%8B%9D-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%B5%9C%EC%A2%85-%EB%B0%9C%ED%91%9C?node-id=7-159&t=VB2trrUfQpDSuvte-1
+
 터치 디스플레이 + 캐논 EOS RP(HDMI 캡처보드) + 캐논 SELPHY CP1500으로 돌리는 네컷 포토부스.
 
 ```
